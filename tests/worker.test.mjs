@@ -265,7 +265,7 @@ describe("HTML, CSS, diagram, security, lockfile, and tone hygiene", () => {
     assert.equal(/<text\b/i.test(figure), false, "Diagram must not use <text> inside <svg>");
     assert.equal(/\sstyle=/i.test(figure), false, "Diagram must not use inline style attributes");
     assert.match(css, /container:\s*arch-diagram\s*\/\s*inline-size/);
-    assert.match(css, /@container\s+arch-diagram\s*\(min-width:\s*880px\)/);
+    assert.match(css, /@container\s+arch-diagram\s*\(min-width:\s*960px\)/);
     assert.match(css, /--paper:\s*#1c1a17/);
     assert.match(css, /\[data-embed="1"\]/);
   });
