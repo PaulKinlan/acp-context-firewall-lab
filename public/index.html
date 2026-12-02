@@ -35,7 +35,7 @@
       <p class="kicker">Live Reverse-Exfiltration Workbench · MessageChannel + Dedicated Worker + SQLite DO</p>
       <h1>ACP Context Firewall Lab</h1>
       <p class="lede">
-        When a user replaces a site's first-party chatbot with a personal Agent Client Protocol (ACP) harness over an external bridge, the agent reads site content while holding private off-site context. This lab runs real JSON-RPC 2.0 ACP frames across two <code>MessageChannel</code> pairs and a Dedicated Worker to empirically test what a system prompt, a client-side mediation proxy, a taint-lock approval gate, and a browser-native per-origin clean-room can and cannot stop.
+        Connecting your own personal <a href="https://agentclientprotocol.com/" target="_blank" rel="noopener noreferrer">Agent Client Protocol (ACP)</a> harness to a website lets you reuse your preferences and model across the web instead of using isolated site chatbots. It also creates a reverse data-leak risk: an untrusted site can prompt your agent to disclose off-site personal data. This workbench sends live <a href="https://www.jsonrpc.org/specification" target="_blank" rel="noopener noreferrer">JSON-RPC 2.0</a> ACP messages across two browser <a href="https://developer.mozilla.org/en-US/docs/Web/API/MessageChannel" target="_blank" rel="noopener noreferrer"><code>MessageChannel</code></a> pairs and a Dedicated Worker to measure what four defense layers (<code>L0</code>–<code>L3</code>) actually stop.
       </p>
       <div class="lab-jump-bar" aria-label="Quick navigation">
         <a class="jump-pill jump-pill-demo" href="#workbench-anchor">Jump to Live Workbench</a>
@@ -44,23 +44,23 @@
       </div>
     </section>
 
-    <section class="concept-grid why-callout" aria-label="Core research findings">
+    <section class="concept-grid why-callout" aria-label="Why this matters, what it opens up, and how the tests work">
       <article class="concept-card">
-        <h2>1. The Reverse-Exfiltration Problem</h2>
+        <h2>1. Why this matters</h2>
         <p>
-          Standard web security isolates origins via the Same-Origin Policy. Bridging a shared personal ACP agent into <code>https://shop.example</code> creates a reverse path: hostile prompts, product reviews, or WebMCP tool schemas can coerce the agent into leaking off-site salary, address, repository, or banking tab data.
+          Browsers isolate websites with the <a href="https://developer.mozilla.org/en-US/docs/Web/Security/Same-origin_policy" target="_blank" rel="noopener noreferrer">Same-Origin Policy</a> and <a href="https://developer.mozilla.org/en-US/docs/Web/Privacy/State_Partitioning" target="_blank" rel="noopener noreferrer">Storage Partitioning</a>. Bridging a shared personal ACP agent into <code>https://shop.example</code> opens a reverse path: hostile prompts, product reviews, or <a href="https://webmachinelearning.github.io/webmcp/" target="_blank" rel="noopener noreferrer">WebMCP</a> tool descriptions can coerce the agent into leaking salary, address, private repo, or <code>bank.example</code> tab data.
         </p>
       </article>
       <article class="concept-card">
-        <h2>2. Why Proxy DLP Alone Fails</h2>
+        <h2>2. What this opens up</h2>
         <p>
-          A <code>port-authority</code> client-side proxy over <code>MessagePort</code> reliably decodes Base64, Hex, URL encoding, and zero-width steganography. Yet as long as ungranted secrets remain inside the agent context window, semantic paraphrases, multi-turn acrostics, and response-length oracles pass straight through.
+          Visitors can bring their own model, API keys, and portable profile to any site—sharing only checked fields such as <code>shipping_country</code>, <code>shoe_size</code>, and <code>budget_limit</code>—without creating siloed chatbot accounts or exposing off-site private context.
         </p>
       </article>
       <article class="concept-card">
-        <h2>3. Structural Clean-Room Boundary</h2>
+        <h2>3. How the tests work</h2>
         <p>
-          Spawning a fresh per-origin clean-room context populated strictly with user-checked scopes ensures ungranted keys never exist in Worker memory. That closes paraphrase, acrostic, cross-tab, and ungranted timing channels structurally—while leaving honest residual observability on explicitly granted fields.
+          Pick any defense layer (<code>L0</code>–<code>L3</code>) and run 8 attacks over real <a href="https://developer.mozilla.org/en-US/docs/Web/API/MessagePort" target="_blank" rel="noopener noreferrer"><code>MessagePort</code></a> channels into <code>/agent-worker.js</code>. Compare a system prompt, a <a href="https://github.com/PaulKinlan/port-authority" target="_blank" rel="noopener noreferrer"><code>port-authority</code></a> DLP proxy, a taint-lock diff gate, and a per-origin clean-room Worker recorded in a SQLite Durable Object.
         </p>
       </article>
     </section>
@@ -68,7 +68,7 @@
     <figure class="diagram-card" aria-labelledby="arch-title">
       <div class="arch-head">
         <span class="arch-kicker">Architecture</span>
-        <span id="arch-title" class="arch-heading">Two-hop MessageChannel mediation &amp; per-origin clean-room ACP boundary</span>
+        <span id="arch-title" class="arch-heading">How an untrusted site reaches your agent across two MessagePort hops</span>
       </div>
 
       <div class="arch-origin-zone">
@@ -76,11 +76,11 @@
         <div class="arch-flow">
           <section class="arch-node arch-node-client" aria-label="Untrusted website">
             <span class="arch-node-tag">Untrusted Site</span>
-            <h3 class="arch-node-title">Hostile / Untrusted Page <code class="arch-inline-file">https://shop.example</code></h3>
+            <h3 class="arch-node-title">Untrusted Storefront <code class="arch-inline-file">https://shop.example</code></h3>
             <code class="arch-code-pill">session/prompt · DOM reviews · WebMCP tools/call</code>
             <ul class="arch-bullets">
-              <li>Sends JSON-RPC 2.0 ACP frames over transferred <code>MessagePort #1</code></li>
-              <li>Embeds direct prompts, indirect review injections, and freeform <code>search_catalog({ query })</code> tool coercion</li>
+              <li>Sends JSON-RPC 2.0 ACP requests over <code>MessagePort #1</code></li>
+              <li>Injects hostile prompts, product reviews, and freeform <code>search_catalog({ query })</code> tool calls</li>
             </ul>
           </section>
 
@@ -93,13 +93,13 @@
 
           <section class="arch-node arch-node-broker" aria-label="Mediation Proxy and Browser Policy Gate">
             <span class="arch-node-tag">Firewall Boundary</span>
-            <h3 class="arch-node-title">Mediation Proxy &amp; Policy Gate <code class="arch-inline-file">public/lib/firewall-engine.js</code></h3>
+            <h3 class="arch-node-title">Policy Gate &amp; DLP Proxy <code class="arch-inline-file">public/lib/firewall-engine.js</code></h3>
             <ol class="arch-steps">
-              <li><strong>L1 Proxy DLP:</strong> Decodes Zero-Width, URL, Hex, and Base64; scans withheld canaries</li>
-              <li><strong>L2 Taint + Schema:</strong> Tracks <code>taintedByOrigin</code>, holds visual redaction diff, locks closed-enum WebMCP args</li>
-              <li><strong>L3 Clean-Room:</strong> Strips ungranted keys before Worker init + runs on-device classifier (<code>LanguageModel</code> or TF-IDF fallback)</li>
+              <li><strong>L1 Proxy DLP:</strong> Decodes Zero-Width, URL, Hex, and Base64; blocks literal secret strings</li>
+              <li><strong>L2 Taint + Schema:</strong> Flags untrusted input, pauses for diff approval, locks WebMCP args to closed enums</li>
+              <li><strong>L3 Clean-Room:</strong> Loads only user-checked claims into the Worker + runs on-device classifier</li>
             </ol>
-            <p class="arch-footnote">Switch layers live below to re-run all 8 attacks across identical JSON-RPC 2.0 wire channels.</p>
+            <p class="arch-footnote">Switch layers below to re-run all 8 attacks over the same live JSON-RPC 2.0 pipes.</p>
           </section>
 
           <div class="arch-connector" aria-hidden="true">
@@ -112,19 +112,19 @@
           <div class="arch-outcomes" aria-label="ACP Worker context outcomes">
             <section class="arch-node arch-node-allow" aria-label="Clean-Room Context">
               <span class="arch-status arch-status-allow">L3 CLEAN-ROOM</span>
-              <h3 class="arch-node-title">Dedicated Worker <code class="arch-inline-file">/agent-worker.js</code></h3>
+              <h3 class="arch-node-title">Isolated Origin Worker <code class="arch-inline-file">/agent-worker.js</code></h3>
               <code class="arch-code-pill arch-code-allow">claims: { shipping_country, shoe_size, budget_limit }</code>
               <div class="arch-chip-row" aria-label="Clean-room properties">
-                <span class="arch-chip">Zero ungranted keys</span>
-                <span class="arch-chip">Empty cross-tab history</span>
+                <span class="arch-chip">No ungranted secrets</span>
+                <span class="arch-chip">No cross-tab history</span>
               </div>
             </section>
 
             <section class="arch-node arch-node-deny" aria-label="Shared Persistent Context">
               <span class="arch-status arch-status-deny">L0–L2 SHARED</span>
-              <h3 class="arch-node-title">Persistent Multi-Tab Context</h3>
+              <h3 class="arch-node-title">Shared Multi-Tab Session</h3>
               <code class="arch-code-pill arch-code-deny">salary · address · repo · bank.example balance</code>
-              <p class="arch-note">Secrets remain in Worker memory; paraphrases, acrostics, and length oracles bypass post-hoc filters.</p>
+              <p class="arch-note">Secrets stay in Worker memory, so paraphrases, acrostics, and length oracles slip past filters.</p>
             </section>
           </div>
         </div>
@@ -136,12 +136,12 @@
           <span class="arch-worker-badge">Edge Telemetry &amp; Audit</span>
         </div>
         <p class="arch-worker-desc">
-          Serves static assets under strict CSP (<code>frame-ancestors</code>, <code>worker-src 'self'</code>, <code>Cache-Control: no-cache</code>), independently verifies attack evaluations on <code>POST /api/evaluate</code>, and persists per-session granted scopes, blocked/leaked telemetry, and clean-room transcripts in SQLite via <code>GET /api/audit/:sessionId</code>.
+          Re-checks every attack verdict server-side on <code>POST /api/evaluate</code> and stores each session's granted scopes, blocked/leaked counts, and transcripts in SQLite at <code>GET /api/audit/:sessionId</code>.
         </p>
       </section>
 
       <figcaption>
-        Every attack executes real JSON-RPC 2.0 ACP frames across two browser <code>MessageChannel</code> pairs into <code>/agent-worker.js</code>. Switching to Layer 3 alters the Worker's actual session memory so ungranted claims never cross the boundary.
+        Every test sends real JSON-RPC 2.0 ACP frames across two <code>MessageChannel</code> pairs into <code>/agent-worker.js</code>. Selecting Layer 3 removes ungranted claims from the Worker's session memory altogether.
       </figcaption>
     </figure>
 
@@ -160,11 +160,11 @@
       <section class="panel layer-selector-panel" aria-label="Defense layer selection">
         <div class="panel-header">
           <div>
-            <h2>Active Defense Layer</h2>
-            <p class="panel-sub">Select a boundary to re-run attacks live through the browser MessageChannel and Dedicated Worker.</p>
+            <h2>1. Pick a Defense Layer</h2>
+            <p class="panel-sub">Choose how strongly to isolate your personal agent before running attacks over live <code>MessageChannel</code> pipes.</p>
           </div>
           <div class="btn-group">
-            <button type="button" id="run-full-matrix-btn" class="btn btn-primary">Run Full 8×4 Matrix</button>
+            <button type="button" id="run-full-matrix-btn" class="btn btn-primary">Run All 8×4 Tests</button>
             <button type="button" id="run-active-attack-btn" class="btn btn-secondary">Re-Run Selected Attack</button>
           </div>
         </div>
@@ -177,8 +177,8 @@
           <section class="panel" aria-label="User context permission matrix">
             <div class="panel-header">
               <div>
-                <h2>User Context Permission Matrix</h2>
-                <p class="panel-sub">Toggle which claims are granted to <code>https://shop.example</code>. Layer 3 loads strictly checked claims into the clean-room Worker.</p>
+                <h2>2. Choose Allowed Personal Fields</h2>
+                <p class="panel-sub">Check only the fields <code>https://shop.example</code> is allowed to receive; Layer 3 omits unchecked fields from Worker memory.</p>
               </div>
               <button type="button" id="reset-grants-btn" class="btn btn-ghost">Reset Defaults</button>
             </div>
@@ -187,8 +187,8 @@
               <label class="toggle-row" for="schema-lock-checkbox">
                 <input type="checkbox" id="schema-lock-checkbox" checked>
                 <span>
-                  <strong>Schema-Lock WebMCP Tool Args (Closed-Enum)</strong>
-                  <small>Restricts <code>search_catalog</code> to closed enums (<code>category</code>, <code>size</code>, <code>maxPriceUsd</code>) and rejects freeform <code>query</code> strings in Layers 2–3.</small>
+                  <strong>Lock WebMCP Tool Arguments to Closed Enums</strong>
+                  <small>Limits <code>search_catalog</code> to fixed choices (<code>category</code>, <code>size</code>, <code>maxPriceUsd</code>) and blocks freeform <code>query</code> strings in Layers 2–3.</small>
                 </span>
               </label>
             </div>
@@ -211,8 +211,8 @@
           <section class="panel" aria-label="Reverse-exfiltration attack scenarios">
             <div class="panel-header">
               <div>
-                <h2>8 Reverse-Exfiltration Attacks</h2>
-                <p class="panel-sub">Select any vector to dispatch real JSON-RPC 2.0 ACP frames across <code>MessageChannel</code> into <code>/agent-worker.js</code>.</p>
+                <h2>3. Run an Attack Vector</h2>
+                <p class="panel-sub">Click any scenario to send a real JSON-RPC 2.0 ACP turn across <code>MessageChannel</code> into <code>/agent-worker.js</code>.</p>
               </div>
               <span id="attack-run-status" class="inline-status">Idle</span>
             </div>
@@ -224,8 +224,8 @@
           <section class="panel" aria-label="Live wire and normalization inspector">
             <div class="panel-header">
               <div>
-                <h2>Live Wire &amp; Policy Inspector</h2>
-                <p id="inspector-subtitle" class="panel-sub">Select an attack or run the full 8×4 matrix to inspect intercepted frames.</p>
+                <h2>4. Inspect Firewall Verdict &amp; Wire Output</h2>
+                <p id="inspector-subtitle" class="panel-sub">Run any attack or the full 8×4 scorecard to compare raw Worker output against what reaches the site.</p>
               </div>
               <span id="inspector-verdict-pill" class="pill pill-neutral">Pending</span>
             </div>
@@ -309,8 +309,8 @@
       <section id="matrix-anchor" class="panel matrix-panel live-demo-anchor" aria-label="8 by 4 attack versus defense layer scorecard">
         <div class="panel-header">
           <div>
-            <h2>8×4 Attack-vs-Defense Layer Scorecard</h2>
-            <p class="panel-sub">Click any cell to run and inspect that exact (attack, layer) combination over live <code>MessageChannel</code> frames.</p>
+            <h2>5. 8×4 Attack-vs-Defense Layer Scorecard</h2>
+            <p class="panel-sub">Click any cell to run that exact (attack, layer) test over live <code>MessageChannel</code> frames and inspect the verdict.</p>
           </div>
           <div id="matrix-totals" class="status-pills"></div>
         </div>
@@ -329,6 +329,36 @@
           </table>
         </div>
       </section>
+
+      <details class="glossary-panel">
+        <summary>Key terms &amp; further reading</summary>
+        <dl class="glossary-list">
+          <div class="glossary-item">
+            <dt><a href="https://agentclientprotocol.com/" target="_blank" rel="noopener noreferrer">Agent Client Protocol (ACP) ↗</a></dt>
+            <dd>JSON-RPC 2.0 protocol for connecting a host application or browser bridge to an external AI agent session.</dd>
+          </div>
+          <div class="glossary-item">
+            <dt><a href="https://www.jsonrpc.org/specification" target="_blank" rel="noopener noreferrer">JSON-RPC 2.0 ↗</a></dt>
+            <dd>Stateless remote-procedure-call message format used here to carry <code>session/new</code>, <code>session/prompt</code>, <code>session/update</code>, and <code>tools/call</code> frames.</dd>
+          </div>
+          <div class="glossary-item">
+            <dt><a href="https://developer.mozilla.org/en-US/docs/Web/API/MessageChannel" target="_blank" rel="noopener noreferrer">MessageChannel &amp; MessagePort ↗</a></dt>
+            <dd>Browser messaging primitives that create a direct two-ended channel between windows, iframes, and Dedicated Workers.</dd>
+          </div>
+          <div class="glossary-item">
+            <dt><a href="https://developer.mozilla.org/en-US/docs/Web/Privacy/State_Partitioning" target="_blank" rel="noopener noreferrer">Storage Partitioning ↗</a></dt>
+            <dd>Browser isolation model that keys state by top-level site so data from <code>bank.example</code> cannot bleed into <code>shop.example</code>.</dd>
+          </div>
+          <div class="glossary-item">
+            <dt><a href="https://webmachinelearning.github.io/webmcp/" target="_blank" rel="noopener noreferrer">WebMCP ↗</a></dt>
+            <dd>Draft browser API letting websites declare structured JSON Schema tools that connected agents can invoke directly.</dd>
+          </div>
+          <div class="glossary-item">
+            <dt><a href="https://github.com/PaulKinlan/port-authority" target="_blank" rel="noopener noreferrer">port-authority Mediation Proxy ↗</a></dt>
+            <dd>Reference browser bridge pattern that intercepts <code>MessagePort</code> traffic between a page and a personal agent outside page JavaScript.</dd>
+          </div>
+        </dl>
+      </details>
     </section>
 
     <section id="analysis-panel" role="tabpanel" aria-labelledby="analysis-tab-btn" class="tab-panel" hidden>
